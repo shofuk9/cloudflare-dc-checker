@@ -18,18 +18,42 @@ export async function getPreviousStatuses(kv) {
 
 /**
  * 現在のデータセンターステータスを KV に保存
+ * 前回値と内容が同じ場合は書き込みをスキップする（KV書き込み回数の節約）
  * @param {KVNamespace} kv - Workers KV ネームスペース
  * @param {Map<string, {name: string, status: string, iataCode: string}>} statuses - 現在のステータス
+ * @param {Object|null} previous - 前回のステータス（KVから取得）。差分判定に使用
+ * @returns {Promise<boolean>} 実際に書き込んだ場合は true、変化なしでスキップした場合は false
  */
-export async function saveCurrentStatuses(kv, statuses) {
+export async function saveCurrentStatuses(kv, statuses, previous) {
   // Map を通常のオブジェクトに変換して保存
   const obj = {};
   for (const [id, data] of statuses) {
     obj[id] = data;
   }
 
+  // 前回値と内容が同じなら書き込まない
+  if (previous && !hasStatusDiff(obj, previous)) {
+    return false;
+  }
+
   await kv.put(KV_KEY_STATUSES, JSON.stringify(obj));
   await kv.put(KV_KEY_LAST_CHECK, new Date().toISOString());
+  return true;
+}
+
+/**
+ * 現在と前回のステータスオブジェクトに差分があるか判定
+ * キーの順序に依存せず、各DCの status を比較する
+ * @param {Object} current - 現在のステータス（id をキーとするオブジェクト）
+ * @param {Object} previous - 前回のステータス（id をキーとするオブジェクト）
+ * @returns {boolean} 差分があれば true
+ */
+function hasStatusDiff(current, previous) {
+  const ids = new Set([...Object.keys(current), ...Object.keys(previous)]);
+  for (const id of ids) {
+    if (current[id]?.status !== previous[id]?.status) return true;
+  }
+  return false;
 }
 
 /**

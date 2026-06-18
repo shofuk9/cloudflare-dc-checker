@@ -230,7 +230,7 @@ SLACK_WEBHOOK_URL=https://hooks.slack.com/services/xxxxx/xxxxx/xxxxx
 |---------|-------------------|--------|
 | Workers リクエスト | 288回（5分×24時間×1cron） | 100,000回/日 |
 | Workers KV 読み取り | 288回 | 100,000回/日 |
-| Workers KV 書き込み | 576回（2回×288） | 1,000回/日 |
+| Workers KV 書き込み | ステータス変化時のみ（2回／変化） | 1,000回/日 |
 
 ## ステータス種別
 
