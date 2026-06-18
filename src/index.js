@@ -106,9 +106,9 @@ export default {
         console.log('ステータスに変化はありません。');
       }
 
-      // 5. 現在のステータスを KV に保存
-      await saveCurrentStatuses(env.STATUS_KV, currentStatuses);
-      console.log('ステータスを保存しました。');
+      // 5. 現在のステータスを KV に保存（前回値と同じならスキップ）
+      const saved = await saveCurrentStatuses(env.STATUS_KV, currentStatuses, previousStatuses);
+      console.log(saved ? 'ステータスを保存しました。' : '変化なしのため保存をスキップしました。');
 
     } catch (error) {
       console.error(`エラーが発生しました: ${error.message}`);
